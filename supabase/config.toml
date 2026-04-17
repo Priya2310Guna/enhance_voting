@@ -1,0 +1,19 @@
+project_id = "vsmkbjvhugxaryyxijvu"
+
+[api]
+enabled = true
+
+[functions.verify-aadhaar]
+verify_jwt = false
+
+[functions.verify-voter-id]
+verify_jwt = false
+
+[functions.verify-sir]
+verify_jwt = false
+
+[functions.verify-biometric]
+verify_jwt = false
+
+[functions.submit-vote]
+verify_jwt = false
