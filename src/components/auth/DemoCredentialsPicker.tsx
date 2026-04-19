@@ -36,7 +36,7 @@ function getDemoCredentials(): DemoCredential[] {
   const CONSTITUENCIES = ['Mumbai North', 'Mumbai South', 'Delhi North', 'Delhi South', 'Ahmedabad East', 'Ahmedabad West', 'Bangalore North', 'Bangalore South', 'Chennai Central', 'Chennai South', 'Kolkata North', 'Kolkata South', 'Hyderabad', 'Pune', 'Jaipur', 'Lucknow', 'Patna', 'Bhopal', 'Chandigarh', 'Thiruvananthapuram'];
   const voterIdLetters = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH', 'III', 'JJJ', 'KKK', 'LLL', 'MMM', 'NNN', 'OOO', 'PPP', 'QQQ', 'RRR', 'SSS', 'TTT'];
   
-  for (let i = 0; i < 196; i++) {
+  for (let i = 0; i < 696; i++) {
     const gender = i % 2 === 0 ? 'male' : 'female';
     const firstName = gender === 'male' 
       ? FIRST_NAMES_MALE[i % FIRST_NAMES_MALE.length]

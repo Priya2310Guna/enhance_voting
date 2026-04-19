@@ -125,45 +125,38 @@ function generateMockVoters(): Record<string, VoterData> {
     address: '88, Navrangpura, Ahmedabad, Gujarat - 380009',
   };
   
-  // Generate 196 more voters to reach 200 total
-  for (let i = 0; i < 196; i++) {
+  const voterIdLetters = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH', 'III', 'JJJ', 'KKK', 'LLL', 'MMM', 'NNN', 'OOO', 'PPP', 'QQQ', 'RRR', 'SSS', 'TTT'];
+
+  // Generate 696 more voters to reach 700 total
+  for (let i = 0; i < 696; i++) {
     const gender = i % 2 === 0 ? 'male' : 'female';
     const firstName = gender === 'male' 
       ? FIRST_NAMES_MALE[i % FIRST_NAMES_MALE.length]
       : FIRST_NAMES_FEMALE[i % FIRST_NAMES_FEMALE.length];
     const lastName = LAST_NAMES[i % LAST_NAMES.length];
     const constituency = CONSTITUENCIES[i % CONSTITUENCIES.length];
+    const aadhaar = String(100000000001 + i).padStart(12, '0');
+    const voterId = voterIdLetters[i % voterIdLetters.length] + String(1000001 + i).slice(-7);
     
-    // Generate unique 12-digit Aadhaar (starting from 100000000001)
-    const aadhaarNumber = String(100000000001 + i).padStart(12, '0');
+    // Most users are eligible, but create some edge cases
+    const isUnderage = i === 10; // 11th voter is underage
+    const hasCriminalRecord = i === 20; // 21st voter has a flag
+    const isDeceased = i === 30; // 31st voter is marked deceased in registry
     
-    // Generate unique Voter ID (3 letters + 7 digits)
-    const voterIdLetters = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH', 'III', 'JJJ', 
-                            'KKK', 'LLL', 'MMM', 'NNN', 'OOO', 'PPP', 'QQQ', 'RRR', 'SSS', 'TTT'];
-    const voterIdNumber = voterIdLetters[i % voterIdLetters.length] + String(1000001 + i).slice(-7);
-    
-    // Generate birth year between 1960 and 2000
-    const birthYear = 1960 + (i % 40);
-    const birthMonth = String((i % 12) + 1).padStart(2, '0');
-    const birthDay = String((i % 28) + 1).padStart(2, '0');
-    const dateOfBirth = `${birthYear}-${birthMonth}-${birthDay}`;
-    
-    // Get address for constituency
-    const addresses = ADDRESSES[constituency.name] || ['Address not available'];
-    const address = addresses[i % addresses.length];
-    
-    // Generate polling station
-    const pollingStation = `PS-${constituency.code}-${String((i % 100) + 1).padStart(3, '0')}`;
-    
-    voters[aadhaarNumber] = {
-      aadhaarNumber,
-      voterIdNumber,
+    voters[aadhaar] = {
+      aadhaarNumber: aadhaar,
+      voterIdNumber: voterId,
       name: `${firstName} ${lastName}`,
-      dateOfBirth,
+      dateOfBirth: isUnderage ? '2010-05-20' : `19${70 + (i % 30)}-${String((i % 12) + 1).padStart(2, '0')}-15`,
       gender,
       constituency: constituency.name,
-      pollingStation,
-      address: `${address}, ${constituency.state}`,
+      pollingStation: `PS-${constituency.name.replace(/\s/g, '').slice(0, 3).toUpperCase()}-${100 + i}`,
+      address: `${100 + i}, ${constituency.name} Main Road, India`,
+      flags: {
+        criminalRecord: hasCriminalRecord,
+        markedDeceased: isDeceased,
+        underage: isUnderage,
+      }
     };
   }
   
@@ -357,20 +350,38 @@ export async function verifyVoterId(
 export async function verifySIR(voterData: VoterData): Promise<VerificationResult> {
   await simulateDelay(2500);
 
-  // Check age eligibility (must be 18+)
+  // 1. Age Consistency Check
   const birthDate = new Date(voterData.dateOfBirth);
   const today = new Date();
   const age = today.getFullYear() - birthDate.getFullYear();
   
-  if (age < 18) {
+  if (age < 18 || voterData.flags?.underage) {
     return {
       success: false,
-      message: 'Voter does not meet age eligibility criteria (18+ required).',
+      message: 'Voter Eligibility Failed: Age must be 18 or above for national elections.',
       errorCode: 'AGE_INELIGIBLE',
     };
   }
 
-  // Verify constituency and polling station
+  // 2. Registry Status Check (Deceased check)
+  if (voterData.flags?.markedDeceased) {
+    return {
+      success: false,
+      message: 'Verification Violation: Citizen is marked as deceased in the official registry.',
+      errorCode: 'DECEASED_RECORD',
+    };
+  }
+
+  // 3. Security Clearance (Criminal Record check)
+  if (voterData.flags?.criminalRecord) {
+    return {
+      success: false,
+      message: 'Security Audit Violation: Legal restrictions detected on voting rights for this ID.',
+      errorCode: 'CRIMINAL_RECORD_FLAG',
+    };
+  }
+
+  // 4. Record Integrity Check
   if (!voterData.constituency || !voterData.pollingStation) {
     return {
       success: false,
@@ -381,7 +392,7 @@ export async function verifySIR(voterData: VoterData): Promise<VerificationResul
 
   return {
     success: true,
-    message: 'SIR verification complete. Voter eligible in assigned constituency.',
+    message: 'SIR verification complete. All secondary eligibility criteria met.',
     data: voterData,
   };
 }

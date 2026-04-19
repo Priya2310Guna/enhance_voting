@@ -7,7 +7,11 @@ export interface VoterData {
   constituency: string;
   pollingStation: string;
   address: string;
-  photoUrl?: string;
+  flags?: {
+    criminalRecord?: boolean;
+    markedDeceased?: boolean;
+    underage?: boolean;
+  };
 }
 
 export interface VerificationStatus {

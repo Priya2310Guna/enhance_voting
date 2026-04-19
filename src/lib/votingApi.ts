@@ -19,6 +19,7 @@ interface BiometricResult {
   threshold?: number;
   livenessChecks?: string[];
   facesDetected?: number;
+  spoofDetected?: boolean;
 }
 
 interface VoteResult {
@@ -92,7 +93,8 @@ export async function verifyBiometric(
   sessionToken: string, 
   faceData: string, 
   livenessFrames: string[],
-  simulateMultiFace?: boolean
+  simulateMultiFace?: boolean,
+  simulateSpoof?: boolean
 ): Promise<BiometricResult> {
   const currentVoterAadhaar = getVerifiedAadhaar();
   if (!currentVoterAadhaar) {
@@ -105,18 +107,33 @@ export async function verifyBiometric(
   const faceResult = await mockDb.verifyFace(faceData, voter);
   const livenessResult = await mockDb.verifyLiveness(livenessFrames);
 
-  // Simulation: Fail if multiple faces are detected 
-  const facesDetected = simulateMultiFace ? 2 : 1; 
+  // Simulation logic for Demo
+  const facesDetected = simulateMultiFace ? 2 : 1;
+  const spoofDetected = !!simulateSpoof;
+
+  const livenessChecks = [...livenessResult.checks];
+  if (spoofDetected) {
+    const idx = livenessChecks.findIndex(c => c.includes('Anti-spoofing'));
+    if (idx !== -1) livenessChecks[idx] = 'Anti-spoofing: Failed (Static/Digital)';
+  }
+  if (facesDetected > 1) {
+    const idx = livenessChecks.findIndex(c => c.includes('Solo person'));
+    // If Solo person check isn't in mock checks, we'll add it or handle it in UI
+    // The UI already shows 'Solo person detection' separately, but let's be consistent
+  }
+
+  const failureMessage = spoofDetected 
+    ? 'Security Alert: Presentation attack detected (Photo/Video spoofing attempt).'
+    : (facesDetected > 1 ? 'Security violation: Multiple faces detected. Please ensure you are alone.' : null);
 
   return {
-    success: faceResult.success && livenessResult.success && facesDetected === 1,
-    message: facesDetected > 1 
-      ? 'Security violation: Multiple faces detected. Please ensure you are alone.'
-      : (faceResult.success && livenessResult.success ? 'Biometric verification successful' : 'Biometric verification failed'),
+    success: faceResult.success && livenessResult.success && facesDetected === 1 && !spoofDetected,
+    message: failureMessage || (faceResult.success && livenessResult.success ? 'Biometric verification successful' : 'Biometric verification failed'),
     matchScore: faceResult.matchScore,
     threshold: 97,
-    livenessChecks: livenessResult.checks,
+    livenessChecks: livenessChecks,
     facesDetected: facesDetected,
+    spoofDetected: spoofDetected,
   };
 }
 
