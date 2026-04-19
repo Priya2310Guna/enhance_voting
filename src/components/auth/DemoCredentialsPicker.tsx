@@ -23,6 +23,9 @@ function getDemoCredentials(): DemoCredential[] {
   credentials.push(
     { aadhaar: '123456789012', voterId: 'XYZ1234567', name: 'Rajesh Kumar Singh', constituency: 'Mumbai North', gender: 'male' },
     { aadhaar: '987654321098', voterId: 'ABC9876543', name: 'Priya Sharma', constituency: 'Delhi South', gender: 'female' },
+    { aadhaar: '112233445566', voterId: 'HYD8877665', name: 'Vijay Joshi', constituency: 'Hyderabad', gender: 'male' },
+    { aadhaar: '556677889900', voterId: 'DEL9988776', name: 'Kavita Kumar', constituency: 'Delhi South', gender: 'female' },
+    { aadhaar: '121212121212', voterId: 'KOL7654321', name: 'Shweta Iyengar', constituency: 'Kolkata South', gender: 'female' },
     { aadhaar: '456789123456', voterId: 'DEF4567891', name: 'Amit Patel', constituency: 'Ahmedabad East', gender: 'male' }
   );
   
@@ -33,7 +36,7 @@ function getDemoCredentials(): DemoCredential[] {
   const CONSTITUENCIES = ['Mumbai North', 'Mumbai South', 'Delhi North', 'Delhi South', 'Ahmedabad East', 'Ahmedabad West', 'Bangalore North', 'Bangalore South', 'Chennai Central', 'Chennai South', 'Kolkata North', 'Kolkata South', 'Hyderabad', 'Pune', 'Jaipur', 'Lucknow', 'Patna', 'Bhopal', 'Chandigarh', 'Thiruvananthapuram'];
   const voterIdLetters = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH', 'III', 'JJJ', 'KKK', 'LLL', 'MMM', 'NNN', 'OOO', 'PPP', 'QQQ', 'RRR', 'SSS', 'TTT'];
   
-  for (let i = 0; i < 97; i++) {
+  for (let i = 0; i < 196; i++) {
     const gender = i % 2 === 0 ? 'male' : 'female';
     const firstName = gender === 'male' 
       ? FIRST_NAMES_MALE[i % FIRST_NAMES_MALE.length]

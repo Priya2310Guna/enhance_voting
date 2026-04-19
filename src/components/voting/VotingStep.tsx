@@ -130,7 +130,10 @@ export function VotingStep() {
                 )}
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-muted flex items-center justify-center text-3xl">
+                  <div 
+                    className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl"
+                    style={{ backgroundColor: candidate.color || 'var(--muted)' }}
+                  >
                     {candidate.partySymbol}
                   </div>
                   <div className="flex-1">
@@ -212,7 +215,12 @@ export function VotingStep() {
               <p>You are about to cast your vote for:</p>
               {selectedCandidate && (
                 <div className="bg-muted rounded-lg p-4 flex items-center gap-4">
-                  <span className="text-3xl">{selectedCandidate.partySymbol}</span>
+                  <div 
+                    className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
+                    style={{ backgroundColor: selectedCandidate.color || 'var(--muted)' }}
+                  >
+                    {selectedCandidate.partySymbol}
+                  </div>
                   <div>
                     <p className="font-semibold text-foreground">{selectedCandidate.name}</p>
                     <p className="text-sm">{selectedCandidate.party}</p>

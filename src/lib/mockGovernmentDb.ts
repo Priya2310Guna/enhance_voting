@@ -80,6 +80,39 @@ function generateMockVoters(): Record<string, VoterData> {
     pollingStation: 'PS-DS-018',
     address: '15, Saket, New Delhi - 110017',
   };
+
+  voters['112233445566'] = {
+    aadhaarNumber: '112233445566',
+    voterIdNumber: 'HYD8877665',
+    name: 'Vijay Joshi',
+    dateOfBirth: '1988-12-10',
+    gender: 'male',
+    constituency: 'Hyderabad',
+    pollingStation: 'PS-HYD-054',
+    address: '78, Banjara Hills, Hyderabad, Telangana - 500034',
+  };
+
+  voters['556677889900'] = {
+    aadhaarNumber: '556677889900',
+    voterIdNumber: 'DEL9988776',
+    name: 'Kavita Kumar',
+    dateOfBirth: '1995-02-28',
+    gender: 'female',
+    constituency: 'Delhi South',
+    pollingStation: 'PS-DS-045',
+    address: '15, Saket, New Delhi - 110017',
+  };
+
+  voters['121212121212'] = {
+    aadhaarNumber: '121212121212',
+    voterIdNumber: 'KOL7654321',
+    name: 'Shweta Iyengar',
+    dateOfBirth: '1992-05-14',
+    gender: 'female',
+    constituency: 'Kolkata South',
+    pollingStation: 'PS-KS-089',
+    address: '67, Park Street, Kolkata, West Bengal - 700016',
+  };
   
   voters['456789123456'] = {
     aadhaarNumber: '456789123456',
@@ -92,8 +125,8 @@ function generateMockVoters(): Record<string, VoterData> {
     address: '88, Navrangpura, Ahmedabad, Gujarat - 380009',
   };
   
-  // Generate 97 more voters to reach 100 total
-  for (let i = 0; i < 97; i++) {
+  // Generate 196 more voters to reach 200 total
+  for (let i = 0; i < 196; i++) {
     const gender = i % 2 === 0 ? 'male' : 'female';
     const firstName = gender === 'male' 
       ? FIRST_NAMES_MALE[i % FIRST_NAMES_MALE.length]
@@ -146,6 +179,7 @@ const MOCK_CANDIDATES: Candidate[] = [
     party: 'National Progress Party',
     partySymbol: '🌻',
     constituency: 'Mumbai North',
+    color: '#FEF3C7',
   },
   {
     id: 'c2',
@@ -153,6 +187,7 @@ const MOCK_CANDIDATES: Candidate[] = [
     party: 'Democratic Alliance',
     partySymbol: '🪷',
     constituency: 'Mumbai North',
+    color: '#FFEDD5',
   },
   {
     id: 'c3',
@@ -160,13 +195,79 @@ const MOCK_CANDIDATES: Candidate[] = [
     party: 'Citizens United Front',
     partySymbol: '⚖️',
     constituency: 'Mumbai North',
+    color: '#E0F2FE',
+  },
+  {
+    id: 'c5',
+    name: 'Mala Roy',
+    party: 'All India Trinamool Congress',
+    partySymbol: '🌸',
+    constituency: 'Kolkata South',
+    color: '#F0FDF4',
+  },
+  {
+    id: 'c6',
+    name: 'Debasree Chaudhuri',
+    party: 'Bharatiya Janata Party',
+    partySymbol: '🪷',
+    constituency: 'Kolkata South',
+    color: '#FFF7ED',
+  },
+  {
+    id: 'c7',
+    name: 'Saira Shah Halim',
+    party: 'Communist Party of India (Marxist)',
+    partySymbol: '⚒️',
+    constituency: 'Kolkata South',
+    color: '#FEF2F2',
+  },
+  {
+    id: 'c8',
+    name: 'Asaduddin Owaisi',
+    party: 'AIMIM',
+    partySymbol: '🪁',
+    constituency: 'Hyderabad',
+    color: '#F0FDF4',
+  },
+  {
+    id: 'c9',
+    name: 'K. Madhavi Latha',
+    party: 'Bharatiya Janata Party',
+    partySymbol: '🪷',
+    constituency: 'Hyderabad',
+    color: '#FFF7ED',
+  },
+  {
+    id: 'c10',
+    name: 'Sameer Waliullah',
+    party: 'Indian National Congress',
+    partySymbol: '✋',
+    constituency: 'Hyderabad',
+    color: '#E0F2FE',
+  },
+  {
+    id: 'c11',
+    name: 'Ramvir Singh Bidhuri',
+    party: 'Bharatiya Janata Party',
+    partySymbol: '🪷',
+    constituency: 'Delhi South',
+    color: '#FFF7ED',
+  },
+  {
+    id: 'c12',
+    name: 'Sahi Ram',
+    party: 'Aam Aadmi Party',
+    partySymbol: '🧹',
+    constituency: 'Delhi South',
+    color: '#F0FDF4',
   },
   {
     id: 'c4',
     name: 'None of the Above',
     party: 'NOTA',
     partySymbol: '❌',
-    constituency: 'Mumbai North',
+    constituency: 'ALL',
+    color: '#FEF2F2',
   },
 ];
 
@@ -326,7 +427,7 @@ export async function verifyLiveness(
 
 // Get candidates for constituency
 export function getCandidates(constituency: string): Candidate[] {
-  return MOCK_CANDIDATES.filter(c => c.constituency === constituency || c.party === 'NOTA');
+  return MOCK_CANDIDATES;
 }
 
 // Generate blockchain vote hash

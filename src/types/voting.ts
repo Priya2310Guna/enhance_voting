@@ -24,6 +24,7 @@ export interface Candidate {
   party: string;
   partySymbol: string;
   constituency: string;
+  color?: string;
 }
 
 export interface VoteRecord {

@@ -39,6 +39,7 @@ export function FaceRecognitionStep() {
   const [livenessChecks, setLivenessChecks] = useState<string[]>([]);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [result, setResult] = useState<'success' | 'failed' | null>(null);
+  const [simulateMultiFace, setSimulateMultiFace] = useState(false);
 
   const startCamera = useCallback(async () => {
     setCameraState('requesting');
@@ -129,7 +130,7 @@ export function FaceRecognitionStep() {
     // Phase 2: Face Matching
     setVerificationPhase('matching');
     
-    const biometricResult = await verifyBiometric(sessionToken, faceData, livenessFrames);
+    const biometricResult = await verifyBiometric(sessionToken, faceData, livenessFrames, simulateMultiFace);
     
     setVerificationPhase('complete');
     
@@ -155,8 +156,10 @@ export function FaceRecognitionStep() {
       updateVerificationStatus('face', 'failed');
       updateVerificationStatus('liveness', 'failed');
 
+      const isMultiFace = biometricResult.facesDetected && biometricResult.facesDetected > 1;
+      
       toast({
-        title: 'Verification Failed',
+        title: isMultiFace ? 'Multiple Faces Detected' : 'Verification Failed',
         description: biometricResult.message || 'Face verification failed.',
         variant: 'destructive',
       });
@@ -248,6 +251,19 @@ export function FaceRecognitionStep() {
                     Liveness Detection Passed
                   </div>
                   <div className="grid grid-cols-2 gap-2">
+                    <div className={cn(
+                      "flex items-center gap-2 text-xs col-span-2 border-b pb-1 mb-1",
+                      (matchScore !== null && result !== 'failed') || (result === 'failed' && (matchScore || 0) >= 97)
+                        ? "text-muted-foreground border-success/20" 
+                        : "text-destructive border-destructive/20"
+                    )}>
+                      {((matchScore !== null && result !== 'failed') || (result === 'failed' && (matchScore || 0) >= 97)) ? (
+                        <CheckCircle2 className="w-3 h-3 text-success" />
+                      ) : (
+                        <XCircle className="w-3 h-3 text-destructive" />
+                      )}
+                      Solo person detection: {((matchScore !== null && result !== 'failed') || (result === 'failed' && (matchScore || 0) >= 97)) ? "Passed (1 face detected)" : `Failed (${simulateMultiFace ? 2 : 0} faces detected)`}
+                    </div>
                     {livenessChecks.map((check, i) => (
                       <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
                         <CheckCircle2 className="w-3 h-3 text-success" />
@@ -287,21 +303,36 @@ export function FaceRecognitionStep() {
           )}
 
           {verificationPhase === 'positioning' && (
-            <div className="bg-accent/10 rounded-lg p-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-medium text-accent">
-                <Eye className="w-4 h-4" />
-                Position Your Face
+            <div className="bg-accent/10 rounded-lg p-4 space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium text-accent">
+                  <Eye className="w-4 h-4" />
+                  Position Your Face
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li className="flex items-center gap-2">
+                    <Move className="w-3 h-3" />
+                    Center your face within the oval guide
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Shield className="w-3 h-3" />
+                    Ensure good lighting and remove glasses/mask
+                  </li>
+                </ul>
               </div>
-              <ul className="text-xs text-muted-foreground space-y-1">
-                <li className="flex items-center gap-2">
-                  <Move className="w-3 h-3" />
-                  Center your face within the oval guide
-                </li>
-                <li className="flex items-center gap-2">
-                  <Shield className="w-3 h-3" />
-                  Ensure good lighting and remove glasses/mask
-                </li>
-              </ul>
+              
+              <div className="flex items-center gap-2 pt-2 border-t border-accent/20">
+                <input 
+                  type="checkbox" 
+                  id="multi-face-test" 
+                  checked={simulateMultiFace}
+                  onChange={(e) => setSimulateMultiFace(e.target.checked)}
+                  className="w-4 h-4 rounded border-accent/30 text-accent focus:ring-accent"
+                />
+                <label htmlFor="multi-face-test" className="text-xs font-medium text-accent cursor-pointer italic">
+                  Simulate multiple people (Test Security)
+                </label>
+              </div>
             </div>
           )}
 
